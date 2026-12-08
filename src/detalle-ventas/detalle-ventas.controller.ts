@@ -1,25 +1,23 @@
+
 import {
-  Body,
   Controller,
-  Delete,
   Get,
   Param,
   ParseIntPipe,
-  Post,
-  Put,
+  UseGuards,
 } from '@nestjs/common';
-import { UpdateDetalleVentaDto } from './dto/update-detalle-venta.dto';
-import { CreateDetalleVentaDto } from './dto/create-detalle-venta.dto';
 import { DetalleVentaService } from './detalle-ventas.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
 @Controller('detalle-ventas')
 export class DetalleVentaController {
-  constructor(private readonly detalleService: DetalleVentaService) {}
-
-  @Post()
-  create(@Body() dto: CreateDetalleVentaDto) {
-    return this.detalleService.crear(dto);
-  }
+  constructor(
+    private readonly detalleService: DetalleVentaService,
+  ) { }
 
   @Get()
   findAll() {
@@ -29,18 +27,5 @@ export class DetalleVentaController {
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.detalleService.findOne(id);
-  }
-
-  @Put(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateDetalleVentaDto,
-  ) {
-    return this.detalleService.update(id, dto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.detalleService.remove(id);
   }
 }

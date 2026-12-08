@@ -153,25 +153,43 @@ describe('Ventas - autorización por roles', () => {
         await app.close();
     });
 
-    it('rechaza eliminar ventas sin autenticación', async () => {
+
+    it.each([
+        { caso: 'sin autenticación', rol: null },
+        { caso: 'cajero', rol: 'cajero' },
+        { caso: 'administrador', rol: 'admin' },
+    ])(
+        'mantiene deshabilitado DELETE /ventas/:id para $caso',
+        async ({ rol }) => {
+            ventasMock.eliminarVenta.mockClear();
+
+            const solicitud = request(app.getHttpServer())
+                .delete('/ventas/1');
+
+            if (rol) {
+                solicitud.set('x-test-role', rol);
+            }
+
+            await solicitud.expect(404);
+
+            expect(ventasMock.eliminarVenta).not.toHaveBeenCalled();
+        },
+    );
+
+    it('mantiene deshabilitado PUT /ventas/:id', async () => {
         await request(app.getHttpServer())
-            .delete('/ventas/1')
+            .put('/ventas/1')
+            .set('x-test-role', 'admin')
+            .send({})
+            .expect(404);
+    });
+
+    it('requiere autenticación para consultar ventas', async () => {
+        await request(app.getHttpServer())
+            .get('/ventas')
             .expect(401);
     });
 
-    it('impide al cajero eliminar ventas', async () => {
-        await request(app.getHttpServer())
-            .delete('/ventas/1')
-            .set('x-test-role', 'cajero')
-            .expect(403);
-    });
-
-    it('permite al administrador eliminar ventas', async () => {
-        await request(app.getHttpServer())
-            .delete('/ventas/1')
-            .set('x-test-role', 'admin')
-            .expect(200);
-    });
 
 
     it('permite al cajero consultar ventas', async () => {

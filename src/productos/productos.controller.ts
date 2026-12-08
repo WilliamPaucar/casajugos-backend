@@ -8,28 +8,25 @@ import {
   Delete,
   UploadedFile,
   UseInterceptors,
+  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { v4 as uuidv4 } from 'uuid';
-
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { ProductosService } from './productos.service';
 import { CreateProductoDto } from './dto/create-producto.dto';
 import { UpdateProductoDto } from './dto/update_producto.dto';
 import { Producto } from './producto.entity';
-// import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
-// import { RolesGuard } from 'src/auth/guards/roles.guard';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-
-// @UseGuards(JwtAuthGuard, RolesGuard) // Aplica a todo el controlador
 @Controller('productos')
 export class ProductosController {
-  constructor(private readonly productosService: ProductosService) {}
-
-  // Ruta tradicional para crear producto sin archivo
+  constructor(private readonly productosService: ProductosService) { }
   @Post()
-  // @Roles('cajero')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   async create(
     @Body() createProductoDto: CreateProductoDto,
   ): Promise<Producto> {
@@ -38,6 +35,8 @@ export class ProductosController {
 
   // Ruta para subir producto con imagen
   @Post('upload')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   @UseInterceptors(
     FileInterceptor('imagen', {
       storage: diskStorage({
@@ -69,7 +68,10 @@ export class ProductosController {
     });
   }
 
+  // Crear varios productos
   @Post('bulk')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   async createMany(@Body() productos: CreateProductoDto[]) {
     return this.productosService.createMany(productos);
   }
@@ -85,7 +87,10 @@ export class ProductosController {
     return this.productosService.findOne(id);
   }
 
+  // Actualizar producto
   @Put(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   async update(
     @Param('id') id: number,
     @Body() updateProductoDto: UpdateProductoDto,
@@ -94,7 +99,8 @@ export class ProductosController {
   }
 
   @Delete(':id')
-  @Roles('cajero') // solo usuarios con rol cajero pueden eliminar
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   async remove(@Param('id') id: number): Promise<void> {
     return this.productosService.remove(id);
   }

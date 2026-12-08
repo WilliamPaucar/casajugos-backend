@@ -5,18 +5,18 @@ import {
   Body,
   Param,
   ParseIntPipe,
-  Put,
-  Delete,
+  // Put,
+  // Delete,
   UseGuards, Req,
 } from '@nestjs/common';
 import { VentasService } from './ventas.service';
 import { CreateVentaDto } from './dto/create-ventas.dto';
-import { Venta } from './ventas.entity';
-import { UpdateVentaDto } from './dto/update-ventas.dto';
+// import { Venta } from './ventas.entity';
+// import { UpdateVentaDto } from './dto/update-ventas.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { VentaResponseDto } from './dto/venta-response.dto';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
+// import { Roles } from '../auth/decorators/roles.decorator';
 
 
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -46,17 +46,17 @@ export class VentasController {
   obtenerPorId(@Param('id', ParseIntPipe) id: number): Promise<VentaResponseDto> {
     return this.ventasService.obtenerPorId(id);
   }
-  @Put(':id')
-  actualizar(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: UpdateVentaDto,
-  ): Promise<VentaResponseDto> {
-    return this.ventasService.actualizarVenta(id, dto);
-  }
+  // @Put(':id')
+  // actualizar(
+  //   @Param('id', ParseIntPipe) id: number,
+  //   @Body() dto: UpdateVentaDto,
+  // ): Promise<VentaResponseDto> {
+  //   return this.ventasService.actualizarVenta(id, dto);
+  // }
 
-  @Delete(':id')
-  @Roles('admin')
-  eliminar(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.ventasService.eliminarVenta(id);
-  }
+  // @Delete(':id')
+  // @Roles('admin')
+  // eliminar(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  //   return this.ventasService.eliminarVenta(id);
+  // }
 }
